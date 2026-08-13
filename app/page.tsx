@@ -1,5 +1,5 @@
-import { VarDashboard } from "./components/VarDashboard";
+import { BreakMakerDashboard } from "./components/BreakMakerDashboard";
 
 export default function Home() {
-  return <VarDashboard />;
+  return <BreakMakerDashboard />;
 }

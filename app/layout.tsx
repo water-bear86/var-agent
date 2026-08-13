@@ -19,25 +19,25 @@ const robotoCondensed = Roboto_Condensed({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://var-agent.vercel.app"),
-  title: "VAR Agent — Verifiable market anomaly signals",
+  title: "BreakMaker — Robinhood Chain anomaly signals",
   description:
-    "An autonomous TxODDS monitor that detects probability shocks and score-feed lag, with Solana-verifiable access and an x402 signal endpoint.",
+    "An autonomous Robinhood Chain monitor for continuous crypto and tokenized-equity dislocations with agent-readable risk packets.",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: "/breakmaker-logo.png",
+    shortcut: "/breakmaker-logo.png",
   },
   openGraph: {
-    title: "VAR Agent",
+    title: "BreakMaker",
     description:
-      "Catch the market move before the score catches up. Built with TxODDS, Solana, and x402.",
-    images: ["/og.png"],
+      "Catch the token gap before the market closes it. Live Robinhood Chain telemetry and x402 risk packets.",
+    images: ["/breakmaker-logo.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "VAR Agent",
+    title: "BreakMaker",
     description:
-      "Verifiable World Cup market anomaly signals for autonomous agents.",
-    images: ["/og.png"],
+      "Continuous Robinhood Chain anomaly signals for autonomous agents.",
+    images: ["/breakmaker-logo.png"],
   },
 };
 

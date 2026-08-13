@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getTxOddsFeedStatus } from "../../../lib/txodds";
+import { getRobinhoodFeedStatus } from "../../../lib/robinhood";
 
 export async function GET() {
-  const status = await getTxOddsFeedStatus();
+  const status = await getRobinhoodFeedStatus();
   return NextResponse.json(status, {
     headers: {
-      "Cache-Control": "public, max-age=15, stale-while-revalidate=45",
+      "Cache-Control": "no-store",
     },
   });
 }

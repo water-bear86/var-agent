@@ -1,43 +1,50 @@
-# VAR Agent — submission copy
+# BreakMaker — submission copy
 
 **Live MVP:** https://var-agent.vercel.app
 **Public source:** https://github.com/water-bear86/var-agent
-**Demo video:** https://github.com/water-bear86/var-agent/releases/download/v0.1.0/var-agent-capability-demo.mp4
 
 ## One-line pitch
 
-VAR Agent catches the market move before the score catches up, then sells a
-verifiable anomaly packet to other agents for 0.005 USDC over x402.
+BreakMaker detects executable price breaks across canonical Robinhood Chain
+markets and independent fair value, then gives autonomous agents the
+safety-checked evidence as machine-readable JSON.
 
 ## Product description
 
-Sports markets often react before the official score feed. VAR Agent monitors
-TxODDS exchange probabilities for sudden repricing, market suspension, and
-score lag. When a threshold is crossed it produces a compact JSON packet with
-the probability delta, observed score, confidence, timestamp, and Solana access
-proof.
+Onchain assets can drift away from their independent reference, but a charted
+price difference is not automatically executable or safe. BreakMaker requests
+simultaneous Uniswap bid and ask quotes, normalizes a Chainlink reference price,
+and checks the relevant Robinhood asset state before issuing a signal.
 
-The public dashboard proves three parts of the loop: live TxODDS devnet fixture
-connectivity, deterministic anomaly detection, and a genuinely payment-gated
-API. An unpaid call to `/api/signal/latest` receives HTTP 402 and a request for
-0.005 USDC on Solana devnet. This turns a time-sensitive data edge into a
-machine-buyable product with no subscription checkout and no human in the
-loop.
+The dashboard exposes the complete decision surface: best executable edge,
+distance to the alert threshold, quote route, oracle freshness, corporate-action
+multiplier state, token pauses, and the raw evidence packet. Agents can consume
+the same result from `/api/signal/latest`. LIVE mode defaults to the continuous
+WETH/USDG market and supports 15 configured markets through one consistent
+evidence contract. `/api/opportunities` updates every 15 seconds, covers the
+full universe within 45 seconds, and ranks actionable, safety-valid executable
+edge first. A daily `/api/discovery` job searches Robinhood's canonical registry
+and Chainlink's official feed directories for independently verifiable additions. The
+endpoints are currently open for inspection; the existing x402 gate can be
+restored without changing the signal contract.
 
 ## Demo script (60 seconds)
 
-1. Open the dashboard and point out the green TxODDS devnet connection.
-2. Click **Replay shock**. The probability lines advance while the score stays
-   0–0.
-3. At 78:14, show the red suspension alert and the +14.3-point/9-second signal.
-4. Open the Solana proof from the evidence ledger.
-5. Call `/api/signal/latest` without payment and show the HTTP 402 plus x402
-   payment requirement.
-6. Close on the buyer: autonomous bots pay 0.005 USDC only when they need the
-   latest packet.
+1. Open LIVE mode and show the scanner ranking every eligible market.
+2. Select the first tradable result, then switch to TSLA and show the contract,
+   session, oracle, and quote evidence update together.
+3. Point to the current decision, best executable edge, and distance to alert.
+4. Show that the bid and ask are executable Uniswap quotes, not a decorative
+   market price.
+5. Open the safety checks for Chainlink freshness, token pauses, and the
+   corporate-action multiplier.
+6. Open the raw JSON packet and the canonical token contract evidence.
+7. Switch to REPLAY to show how a qualifying dislocation changes the decision
+   surface and produces a complete signal packet.
 
 ## Honesty note
 
-The anomaly sequence is a disclosed deterministic replay because live odds were
-not available in the current snapshot. The TxODDS fixture connection and
-Solana subscription transaction are live and independently verifiable.
+LIVE mode uses current upstream data and never substitutes replay values.
+REPLAY is a clearly labelled deterministic demonstration. BreakMaker does not
+execute trades, custody funds, or promise that a detected dislocation is
+profitable after gas, liquidity, latency, and jurisdictional constraints.

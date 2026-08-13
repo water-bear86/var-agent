@@ -1,0 +1,45 @@
+# BreakMaker
+
+BreakMaker is an agent-readable Robinhood Chain opportunity scanner.
+It ranks executable onchain markets against independent reference values and
+returns exact-size evidence. It does not custody funds or execute trades.
+
+Production origin: https://var-agent.vercel.app
+OpenAPI: https://var-agent.vercel.app/openapi.json
+Agent manifest: https://var-agent.vercel.app/.well-known/breakmaker.json
+
+## Recommended agent flow
+
+1. GET /api/opportunities.
+2. Respect the response's refreshAfterSeconds before polling again.
+3. Select only a result where classification is "actionable" and
+   confirmationStatus is "confirmed".
+4. GET /api/signal/latest using that result's asset and quoteSizeTokens:
+   /api/signal/latest?asset={asset}&size={quoteSizeTokens}
+5. Require HTTP 200, status "ready", a non-null signal, and matching asset and
+   quote size.
+6. Revalidate immediately before any external execution.
+
+Never act on watch, ready, blocked, stale, paused, failed, or null evidence.
+An independent reference value is not an executable hedge.
+
+## Endpoints
+
+- GET /api/opportunities: ranked discovery; free and cacheable.
+- GET /api/discovery: daily Robinhood registry x Chainlink feed-directory
+  intersection with onchain contract and price-round validation.
+- GET /api/signal/latest: exact-size evidence; currently free preview and
+  capable of returning x402 payment requirements when monetization is enabled.
+- GET /api/market: raw live market snapshot.
+- GET /api/feed: Robinhood Chain connectivity.
+
+Supported assets: WETH, USDE, NVDA, AAPL, SPY, GOOGL, TSLA, AMZN, COIN, META,
+MSFT, MSTR, QQQ, NFLX, GME.
+WETH and USDE have 24/7 sessions. Equity tokens have 24/5 sessions and their
+independent oracle references may be stale outside supported hours.
+
+The ranked scan refreshes every 15 seconds and completes a full rotating sweep
+within 45 seconds. Daily discovery candidates remain non-actionable until an
+executable route is added and the standard safety checks pass.
+
+BreakMaker is informational infrastructure, not financial advice.
