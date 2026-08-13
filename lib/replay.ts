@@ -1,80 +1,70 @@
-import { detectProbabilityShock } from "./signals";
-import type { EvidenceRow, ProbabilityPoint } from "./types";
+import { detectRwaAnomaly } from "./signals";
+import type { EvidenceRow, RwaPoint } from "./types";
 
-export const TXODDS_ACCESS_TRANSACTION =
-  "28vVQhFjPGiC8xx2a5tmBeJdyFSMcZ28XAVXAq8LinpTbbqkqjdDubfrjN5ZgLiTkm2qaG9RYbkvbA2hYDGC5SiJ";
+export const NVDA_TOKEN_ADDRESS =
+  "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC";
 
-export const replayPoints: ProbabilityPoint[] = [
-  { second: 4650, label: "77:30", home: 34.2, draw: 25.8, away: 40, score: "0–0" },
-  { second: 4655, label: "77:35", home: 35.1, draw: 25.5, away: 39.4, score: "0–0" },
-  { second: 4660, label: "77:40", home: 34.8, draw: 25.2, away: 40, score: "0–0" },
-  { second: 4665, label: "77:45", home: 36.3, draw: 25.1, away: 38.6, score: "0–0" },
-  { second: 4670, label: "77:50", home: 37.2, draw: 24.9, away: 37.9, score: "0–0" },
-  { second: 4675, label: "77:55", home: 39.4, draw: 24.2, away: 36.4, score: "0–0" },
-  { second: 4680, label: "78:00", home: 41.8, draw: 23.1, away: 35.1, score: "0–0" },
-  { second: 4685, label: "78:05", home: 42.8, draw: 23.8, away: 33.4, score: "0–0" },
-  { second: 4690, label: "78:10", home: 42.8, draw: 24.3, away: 32.9, score: "0–0" },
-  {
-    second: 4694,
-    label: "78:14",
-    home: 57.1,
-    draw: 24.8,
-    away: 18.1,
-    score: "0–0",
-    suspended: true,
-  },
-  { second: 4700, label: "78:20", home: 58.4, draw: 23.9, away: 17.7, score: "1–0" },
-  { second: 4710, label: "78:30", home: 59.1, draw: 23.5, away: 17.4, score: "1–0" },
-  { second: 4720, label: "78:40", home: 58.7, draw: 23.8, away: 17.5, score: "1–0" },
-  { second: 4730, label: "78:50", home: 58.2, draw: 24, away: 17.8, score: "1–0" },
+export const replayPoints: RwaPoint[] = [
+  { second: 0, label: "14:30:00", tokenPrice: 205.92, fairValue: 205.9, premiumPct: 0.01, oracleAgeSeconds: 8, uiMultiplier: 1 },
+  { second: 5, label: "14:30:05", tokenPrice: 205.97, fairValue: 205.94, premiumPct: 0.01, oracleAgeSeconds: 9, uiMultiplier: 1 },
+  { second: 10, label: "14:30:10", tokenPrice: 206.02, fairValue: 205.99, premiumPct: 0.01, oracleAgeSeconds: 11, uiMultiplier: 1 },
+  { second: 15, label: "14:30:15", tokenPrice: 206.08, fairValue: 206.04, premiumPct: 0.02, oracleAgeSeconds: 12, uiMultiplier: 1 },
+  { second: 20, label: "14:30:20", tokenPrice: 206.14, fairValue: 206.11, premiumPct: 0.01, oracleAgeSeconds: 10, uiMultiplier: 1 },
+  { second: 25, label: "14:30:25", tokenPrice: 206.2, fairValue: 206.16, premiumPct: 0.02, oracleAgeSeconds: 13, uiMultiplier: 1 },
+  { second: 30, label: "14:30:30", tokenPrice: 206.27, fairValue: 206.22, premiumPct: 0.02, oracleAgeSeconds: 14, uiMultiplier: 1 },
+  { second: 35, label: "14:30:35", tokenPrice: 207.01, fairValue: 206.28, premiumPct: 0.35, oracleAgeSeconds: 16, uiMultiplier: 1 },
+  { second: 40, label: "14:30:40", tokenPrice: 208.42, fairValue: 206.31, premiumPct: 1.02, oracleAgeSeconds: 17, uiMultiplier: 1 },
+  { second: 45, label: "14:30:45", tokenPrice: 213.34, fairValue: 206.35, premiumPct: 3.39, oracleAgeSeconds: 18, uiMultiplier: 1 },
+  { second: 50, label: "14:30:50", tokenPrice: 211.82, fairValue: 206.41, premiumPct: 2.62, oracleAgeSeconds: 20, uiMultiplier: 1 },
+  { second: 55, label: "14:30:55", tokenPrice: 209.18, fairValue: 206.46, premiumPct: 1.32, oracleAgeSeconds: 22, uiMultiplier: 1 },
+  { second: 60, label: "14:31:00", tokenPrice: 207.03, fairValue: 206.51, premiumPct: 0.25, oracleAgeSeconds: 7, uiMultiplier: 1 },
 ];
 
-export const replaySignal = detectProbabilityShock(replayPoints.slice(0, 10), {
-  fixtureId: 20260719,
-  market: "Argentina v France · 1X2 Home",
-  observedAt: "2026-07-19T03:14:14.000Z",
-  accessTransaction: TXODDS_ACCESS_TRANSACTION,
+export const replaySignal = detectRwaAnomaly(replayPoints.slice(0, 10), {
+  asset: "NVDA",
+  tokenAddress: NVDA_TOKEN_ADDRESS,
+  observedAt: "2026-07-20T14:30:45.000Z",
 })!;
 
 export const evidenceRows: EvidenceRow[] = [
   {
-    time: "03:14:14",
-    signal: "MARKET SUSPENDED",
+    time: "14:30:45",
+    signal: "PREMIUM DISLOCATION",
     tone: "danger",
-    market: "Argentina v France · 1X2 Home",
-    delta: "+14.3",
-    score: "0–0",
+    asset: "NVDA",
+    premium: "+3.39%",
+    oracleAge: "18s",
     confidence: replaySignal.confidence,
-    proof: TXODDS_ACCESS_TRANSACTION,
+    contract: NVDA_TOKEN_ADDRESS,
   },
   {
-    time: "03:12:10",
-    signal: "PROBABILITY SHOCK",
+    time: "14:22:18",
+    signal: "ORACLE STALE",
     tone: "warning",
-    market: "Brazil v Germany · 1X2 Home",
-    delta: "+8.7",
-    score: "1–1",
-    confidence: 86,
-    proof: TXODDS_ACCESS_TRANSACTION,
+    asset: "TSLA",
+    premium: "+0.41%",
+    oracleAge: "143s",
+    confidence: 91,
+    contract: "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
   },
   {
-    time: "03:08:44",
-    signal: "SCORE FEED LAG",
+    time: "13:58:02",
+    signal: "MULTIPLIER PENDING",
     tone: "info",
-    market: "Spain v England · Match state",
-    delta: "—",
-    score: "1–0 · lag 18s",
-    confidence: 71,
-    proof: TXODDS_ACCESS_TRANSACTION,
+    asset: "SPY",
+    premium: "normalized",
+    oracleAge: "12s",
+    confidence: 82,
+    contract: "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
   },
   {
-    time: "03:05:31",
-    signal: "PROBABILITY SHOCK",
+    time: "13:41:29",
+    signal: "ORACLE PAUSED",
     tone: "warning",
-    market: "Netherlands v Portugal · 1X2 Home",
-    delta: "+6.2",
-    score: "0–0",
-    confidence: 78,
-    proof: TXODDS_ACCESS_TRANSACTION,
+    asset: "AAPL",
+    premium: "—",
+    oracleAge: "paused",
+    confidence: 96,
+    contract: "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
   },
 ];

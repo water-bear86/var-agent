@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "name": "BreakMaker",
+  "description": "Ranked Robinhood Chain opportunity discovery and exact-size evidence.",
+  "origin": "https://var-agent.vercel.app",
+  "documentation": "https://var-agent.vercel.app/#connect",
+  "openapi": "https://var-agent.vercel.app/openapi.json",
+  "llms_txt": "https://var-agent.vercel.app/llms.txt",
+  "capabilities": {
+    "discovery": {
+      "method": "GET",
+      "path": "/api/opportunities",
+      "authentication": "none",
+      "polling": "Use refreshAfterSeconds from each response."
+    },
+    "source_discovery": {
+      "method": "GET",
+      "path": "/api/discovery",
+      "authentication": "none",
+      "polling": "Daily. A readyForReview candidate is not yet executable evidence."
+    },
+    "evidence": {
+      "method": "GET",
+      "path": "/api/signal/latest",
+      "authentication": "free_preview_or_x402",
+      "query": {
+        "asset": "Asset symbol from discovery.",
+        "size": "Exact quoteSizeTokens from the selected discovery result."
+      }
+    },
+    "execution": false
+  },
+  "decision_contract": {
+    "select_when": {
+      "classification": "actionable",
+      "confirmationStatus": "confirmed"
+    },
+    "accept_evidence_when": {
+      "http_status": 200,
+      "status": "ready",
+      "signal": "non-null",
+      "asset_and_size": "must match discovery"
+    },
+    "reject_when": [
+      "watch",
+      "ready",
+      "blocked",
+      "stale_oracle",
+      "sequencer_unavailable",
+      "paused",
+      "corporate_action_pending",
+      "upstream_error",
+      "failed confirmation",
+      "null signal"
+    ]
+  },
+  "risk": {
+    "requires_revalidation": true,
+    "reference_is_executable_hedge": false,
+    "financial_advice": false
+  }
+}

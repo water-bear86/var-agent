@@ -1,5 +1,5 @@
 {
-  "name": "var-agent",
+  "name": "breakmaker",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -14,6 +14,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .vercel"
   },
   "dependencies": {
+    "@vercel/functions": "^3.4.3",
     "@x402/core": "^2.19.0",
     "@x402/next": "^2.19.0",
     "@x402/svm": "^2.19.0",

@@ -1,0 +1,682 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BreakMaker Evidence API",
+    "version": "1.0.0",
+    "description": "Ranked Robinhood Chain opportunity discovery and exact-size evidence. BreakMaker does not execute trades."
+  },
+  "servers": [
+    {
+      "url": "https://var-agent.vercel.app",
+      "description": "Production"
+    }
+  ],
+  "paths": {
+    "/api/opportunities": {
+      "get": {
+        "operationId": "scanOpportunities",
+        "summary": "Rank eligible markets",
+        "description": "Returns ranked discovery results. Poll no faster than refreshAfterSeconds.",
+        "responses": {
+          "200": {
+            "description": "Current ranked scan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityScan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/discovery": {
+      "get": {
+        "operationId": "getIndependentFeedDiscovery",
+        "summary": "Inspect the daily independent-feed discovery report",
+        "description": "Intersects Robinhood's canonical active token registry with Chainlink's official feed directories, then validates candidate contracts and price rounds onchain. Candidates are not automatically promoted into executable signals.",
+        "responses": {
+          "200": {
+            "description": "Cached daily discovery report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryReport"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One or more required registries are unavailable"
+          }
+        }
+      }
+    },
+    "/api/signal/latest": {
+      "get": {
+        "operationId": "getLatestEvidence",
+        "summary": "Get exact-size evidence for one market",
+        "description": "Fetch after discovery using the selected result's asset and quoteSizeTokens. A null signal is not actionable. This endpoint can be configured for either free preview or x402 payment.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Asset"
+          },
+          {
+            "$ref": "#/components/parameters/Size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence packet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidencePacket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported asset or quote size",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "x402 payment required when monetization is enabled"
+          }
+        }
+      }
+    },
+    "/api/market": {
+      "get": {
+        "operationId": "getMarketSnapshot",
+        "summary": "Inspect a live market snapshot",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Asset"
+          },
+          {
+            "$ref": "#/components/parameters/Size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live venue, oracle, token, and chain state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported asset or quote size",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/feed": {
+      "get": {
+        "operationId": "getFeedStatus",
+        "summary": "Check Robinhood Chain connectivity",
+        "responses": {
+          "200": {
+            "description": "Chain and registered-asset status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "connected",
+                    "chainId",
+                    "checkedAt"
+                  ],
+                  "properties": {
+                    "connected": {
+                      "type": "boolean"
+                    },
+                    "chainId": {
+                      "const": 4663
+                    },
+                    "blockNumber": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Asset": {
+        "name": "asset",
+        "in": "query",
+        "required": false,
+        "description": "Market symbol. Defaults to WETH.",
+        "schema": {
+          "$ref": "#/components/schemas/Asset"
+        }
+      },
+      "Size": {
+        "name": "size",
+        "in": "query",
+        "required": false,
+        "description": "Quote size in tokens. Use quoteSizeTokens from discovery for exact evidence.",
+        "schema": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "schemas": {
+      "Asset": {
+        "type": "string",
+        "enum": [
+          "WETH",
+          "USDE",
+          "NVDA",
+          "AAPL",
+          "SPY",
+          "GOOGL",
+          "TSLA",
+          "AMZN",
+          "COIN",
+          "META",
+          "MSFT",
+          "MSTR",
+          "QQQ",
+          "NFLX",
+          "GME"
+        ],
+        "default": "WETH"
+      },
+      "OpportunityScan": {
+        "type": "object",
+        "required": [
+          "observedAt",
+          "scannedAssets",
+          "primaryAsset",
+          "refreshAfterSeconds",
+          "results"
+        ],
+        "properties": {
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scanDurationMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scannedAssets": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tradableCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "actionableCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "watchCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "confirmedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "primaryAsset": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "refreshAfterSeconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "confirmationNotionalsUsd": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "rotation": {
+            "type": "object",
+            "required": [
+              "batch",
+              "batchCount",
+              "scannedThisTick",
+              "fullSweepSeconds",
+              "maxResultAgeSeconds"
+            ],
+            "properties": {
+              "batch": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "batchCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "scannedThisTick": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              },
+              "fullSweepSeconds": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxResultAgeSeconds": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "scope": {
+            "const": "registered_markets_with_executable_route_and_independent_reference"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opportunity"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Opportunity": {
+        "type": "object",
+        "required": [
+          "rank",
+          "asset",
+          "status",
+          "tradable",
+          "actionable",
+          "classification",
+          "quoteSizeTokens",
+          "confirmationStatus",
+          "observedAt"
+        ],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "asset": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "assetClass": {
+            "enum": [
+              "crypto",
+              "equity"
+            ]
+          },
+          "sessionLabel": {
+            "enum": [
+              "24/7",
+              "24/5"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/MarketStatus"
+          },
+          "tradable": {
+            "type": "boolean"
+          },
+          "actionable": {
+            "type": "boolean"
+          },
+          "classification": {
+            "enum": [
+              "actionable",
+              "watch",
+              "ready",
+              "blocked"
+            ]
+          },
+          "bestSide": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "buy",
+              "sell",
+              null
+            ]
+          },
+          "bestEdgePct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "estimatedCostsPct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "netEdgePct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "distanceToAlertPct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bidUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "askUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fairValueUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "spreadPct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quoteSizeTokens": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "oracleAgeSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "confirmationStatus": {
+            "enum": [
+              "broad",
+              "confirmed",
+              "failed"
+            ]
+          },
+          "confirmedNotionalUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quoteBands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EvidencePacket": {
+        "type": "object",
+        "required": [
+          "signal",
+          "status",
+          "observed_at",
+          "message",
+          "market",
+          "disclosure"
+        ],
+        "properties": {
+          "signal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Signal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/MarketStatus"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string"
+          },
+          "market": {
+            "type": "object",
+            "required": [
+              "asset",
+              "quote_size_tokens"
+            ],
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/Asset"
+              },
+              "quote_size_tokens": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": true
+          },
+          "disclosure": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Signal": {
+        "type": "object",
+        "required": [
+          "signal_id",
+          "asset",
+          "direction",
+          "net_edge_pct",
+          "quote_size_tokens",
+          "observed_at"
+        ],
+        "properties": {
+          "signal_id": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "direction": {
+            "enum": [
+              "buy_token",
+              "sell_token"
+            ]
+          },
+          "gross_edge_pct": {
+            "type": "number"
+          },
+          "estimated_costs_pct": {
+            "type": "number"
+          },
+          "net_edge_pct": {
+            "type": "number"
+          },
+          "quote_size_tokens": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": true
+      },
+      "MarketStatus": {
+        "enum": [
+          "ready",
+          "configuration_error",
+          "no_quote",
+          "stale_oracle",
+          "sequencer_unavailable",
+          "paused",
+          "corporate_action_pending",
+          "upstream_error"
+        ]
+      },
+      "DiscoveryReport": {
+        "type": "object",
+        "required": [
+          "checkedAt",
+          "nextRefreshAt",
+          "source",
+          "registeredMatches",
+          "newCandidates",
+          "rejectedCandidates",
+          "candidates",
+          "warnings"
+        ],
+        "properties": {
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextRefreshAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "const": "robinhood_registry_x_chainlink_feed_directory"
+          },
+          "registeredMatches": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "newCandidates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rejectedCandidates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "symbol",
+                "tokenAddress",
+                "oracleAddress",
+                "oracleNetwork",
+                "registered",
+                "readyForReview"
+              ],
+              "properties": {
+                "symbol": {
+                  "type": "string"
+                },
+                "tokenAddress": {
+                  "type": "string"
+                },
+                "oracleAddress": {
+                  "type": "string"
+                },
+                "oracleNetwork": {
+                  "enum": [
+                    "ethereum",
+                    "optimism",
+                    "arbitrum",
+                    "bnb"
+                  ]
+                },
+                "registered": {
+                  "type": "boolean"
+                },
+                "readyForReview": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "supported_assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Asset"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
