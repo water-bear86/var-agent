@@ -111,3 +111,12 @@ not custody funds, place bets, promise profit, or manufacture unverified live
 events. Production deployment should add persistent signal history, alert
 deduplication, rate limits, observability, and multiple independent score
 sources.
+
+## Donate
+
+If you found this to be useful, consider donating by sending magic internet monies to:
+
+```text
+sol: 79TNuyFNZWhDeFF1RUNA5Xk9Pccvb7xPYqLukBxCeWbb
+evm: 0xa2c0abd1a1fcb5aee12f80651ae7f646371a66ed
+```
